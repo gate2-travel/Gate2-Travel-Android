@@ -10,7 +10,7 @@ packages are `com.gate2.sdk.*`. That is expected.
 | `Gate2TravelSdk.initialize` / `.isInitialized` / `.updateTheme` / `.getInstance().getVersion()` | `com.gate2.sdk.core` | [Getting started](getting-started.md#initialize-the-sdk) |
 | `Gate2SdkConfig`, `SdkLogLevel`, `SdkLogEntry` | `com.gate2.sdk.core.config` | [Getting started](getting-started.md#gate2sdkconfigbuilder), [Logging](logging-and-security.md#logging) |
 | `Gate2Theme` and its colour / shape / spacing / typography / component configs | `com.gate2.sdk.core.config` | [Theming](theming.md) |
-| `Gate2Esim.start` / `.resumeAfterPayment` / `.showMyEsims` / `.isAvailable` / `.isDeviceEsimCapable`, `EsimCallbacks` | `com.gate2.sdk.esim` | [eSIM](esim.md) |
+| `Gate2Esim.start` / `.resumeAfterPayment` / `.showMyEsims` / `.isAvailable` / `.isDeviceEsimCapable`, `EsimCallbacks` | `com.gate2.sdk.esim` | [eSIM](esim.md), [Callbacks and events](callbacks.md) |
 | `EsimPaymentRequest`, `EsimError`, `EsimErrorCode`, `EsimException` | `com.gate2.sdk.esim.api` | [eSIM](esim.md#errors) |
 | `Gate2Flight.start` / `.startMyFlights` / `.startTravelers` / `.startFaq` / `.resumeAfterPayment`, `FlightCallbacks` | `com.gate2.sdk.flights` | [Flights](flights.md) |
 | `FlightPaymentRequest` | `com.gate2.sdk.flights.api` | [Flights](flights.md#payment) |

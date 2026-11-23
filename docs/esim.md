@@ -81,6 +81,9 @@ val esimCallbacks = EsimCallbacks(
 Every callback is optional, but ship `onFail` and `onProcessPayment` at minimum: without the latter
 no purchase can complete.
 
+For exactly when each callback fires, on which thread, and how to map them to analytics events, see
+[Callbacks and events](callbacks.md).
+
 > **Annotate the `onFail` lambda parameter.** `EsimCallbacks` is both a data class (whose `onFail`
 > takes `EsimError`) and a same-named top-level function in the same package (whose `onFail` takes
 > `String`). An un-annotated single-parameter lambda is ambiguous between the two, so write

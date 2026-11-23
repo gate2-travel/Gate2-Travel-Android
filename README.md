@@ -85,6 +85,7 @@ The payment hand-off is the one part to get right: read
 |:--|:--|
 | **[Getting started](docs/getting-started.md)** | Requirements, installation, initialization, sessions, payments, back navigation |
 | **[eSIM](docs/esim.md)** | Launch, callbacks, payment, errors, "My eSIMs", device checks, pre-release checklist |
+| **[Callbacks and events](docs/callbacks.md)** | When each eSIM callback fires, threads, `onApiResponse`, `onLog`, an analytics recipe |
 | **[Flights](docs/flights.md)** | Launch, callbacks, payment, "My flights", saved travelers, FAQ |
 | **[Hotels](docs/hotels.md)** | Launch, callbacks, booking flow |
 | **[Showcase](docs/showcase.md)** | The `travel-all` product picker and "My cabinet" |
