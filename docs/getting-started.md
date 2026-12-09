@@ -56,19 +56,19 @@ travel.gate2:<module>-<company>[-staging]:<version>
 | `<module>` | `esim`, `flights`, `hotels`, `travel-all` | What you integrate (`core` is transitive) |
 | `<company>` | assigned by Gate2 (one short lowercase word) | Your brand build: colours, welcome screens, fonts and the backend endpoint are compiled in |
 | `-staging` | optional suffix | Points at the staging backend (`api.gate2.travel`). Omit it for production (`gw.gate2.travel`). |
-| `<version>` | e.g. `1.2.4` | Plain semver. **Never** pin `1.2.4-<company>` or `1.0.20-test`; that scheme is retired. |
+| `<version>` | e.g. `1.2.7` | Plain semver. **Never** pin `1.2.7-<company>` or `1.0.20-test`; that scheme is retired. |
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
     // One product. Each pulls its matching core automatically:
-    implementation("travel.gate2:esim-<company>:1.2.4")
-    // implementation("travel.gate2:flights-<company>:1.2.4")
-    // implementation("travel.gate2:hotels-<company>:1.2.4")
+    implementation("travel.gate2:esim-<company>:1.2.7")
+    // implementation("travel.gate2:flights-<company>:1.2.7")
+    // implementation("travel.gate2:hotels-<company>:1.2.7")
 
     // ...or, if your agreement covers all three, everything (eSIM + Flights + Hotels + showcase)
     // over one shared core, instead of the lines above:
-    // implementation("travel.gate2:travel-all-<company>:1.2.4")
+    // implementation("travel.gate2:travel-all-<company>:1.2.7")
 }
 ```
 
@@ -143,6 +143,7 @@ your CI secret store.
 | `.enableLogging(Boolean)` | no | Shorthand: `true` is `DEBUG`, `false` is `NONE` |
 | `.onLog { entry -> }` | no | Receive every `SdkLogEntry`; see [Logging](logging-and-security.md#logging) |
 | `.theme(Gate2Theme)` | no | App-wide theme override; see [Theming](theming.md) |
+| `.themeMode(Gate2ThemeMode)` | no | `AUTO` (default: follows the phone), `LIGHT` or `DARK`; see [Light and dark mode](theming.md#light-and-dark-mode) |
 | `.clientCertificate(...)` | deprecated | mTLS is embedded in the SDK. Remove any call. |
 
 ### What can and cannot fail here
@@ -155,7 +156,7 @@ your CI secret store.
   surfaces later as an `UNAUTHORIZED` (HTTP 401) failure in the product callbacks. Handle it there,
   not with a `try/catch` around `initialize()`.
 - `Gate2TravelSdk.getInstance().getVersion()` returns the running SDK version (staging builds report
-  `1.2.4-test`). Include it in support requests.
+  `1.2.7-test`). Include it in support requests.
 
 ---
 
@@ -201,15 +202,15 @@ your CI secret store.
   payment. It is sent as `X-Session-Id` so Gate2 can correlate a purchase across the payment hop.
   Persist it across process death if the payment journey leaves your app.
 - **`userId`** is optional but strongly recommended. It is sent as `X-User-Id` and scopes orders,
-  "My eSIMs", "My flights" and saved travelers. Some entry points require it; each guide says which.
+  "My eSIMs", "My flights", "My hotels" and saved travelers. Some entry points require it; each guide says which.
 
 ### Payments
 
-Gate2 never takes payment. For eSIM and Flights the SDK creates the order, hands it to you and
+Gate2 never takes payment. For eSIM, Flights and Hotels the SDK creates the order, hands it to you and
 waits:
 
 ```
-Gate2Esim.start(...)  /  Gate2Flight.start(...)
+Gate2Esim.start(...)  /  Gate2Flight.start(...)  /  Gate2Hotel.start(...)
     │
     │   user completes the flow, SDK creates the order
     ▼
@@ -219,9 +220,10 @@ onProcessPayment(request)        ← your payment UI runs here; the SDK Activity
     ▼
 Gate2Esim.resumeAfterPayment(orderId, sessionId, freshCallbacks)
 Gate2Flight.resumeAfterPayment(orderId, sessionId, freshCallbacks)
+Gate2Hotel.resumeAfterPayment(orderId, sessionId, freshCallbacks)
     │
     ▼
-onComplete()                     ← SDK confirms the order (and installs the eSIM / issues tickets)
+onComplete()                     ← SDK confirms the order (installs the eSIM / issues tickets / books the room)
 ```
 
 **Persist both `orderId` and `sessionId` durably inside `onProcessPayment`**, and pass them to a
@@ -236,8 +238,8 @@ state. The order expires on the Gate2 side.
 > `Gate2TravelSdk.notifyPaymentResult()` is **deprecated** precisely because of the stale-callback
 > problem above. Use `resumeAfterPayment()`.
 
-Product-specific code: [eSIM payment](esim.md#payment), [Flights payment](flights.md#payment).
-Hotels has no external payment hook in this version.
+Product-specific code: [eSIM payment](esim.md#payment), [Flights payment](flights.md#payment),
+[Hotels payment](hotels.md#payment).
 
 ### Back navigation
 
@@ -249,6 +251,60 @@ returns the user to your screen automatically.
 **Do not call `finish()` on your own Activity inside `onComplete` / `onCancel`.** That is what
 makes a host app appear to exit after a product flow. If you present the showcase as its own
 destination, give it `onBack` so the system back button lands where you launched it from.
+
+### Deep links
+
+Every product understands the same link paths, under any scheme and host your app owns
+(`mybank://travel/…`, `https://mybank.example/travel/…`). The product segment may follow any prefix
+(`/app/travel/flights/orders`).
+
+| Path | Opens |
+|:--|:--|
+| `/esim`, `/flights`, `/hotels` | The product's search; query parameters prefill it |
+| `/<product>/orders` | "My eSIMs", "My flights" or "My hotels" |
+| `/<product>/orders/<orderId>` | One order |
+| `/<product>/faq` | The product's FAQ |
+| `/flights/travelers` | Saved travelers |
+| `/faq` | The FAQ of every product (travel-all) |
+
+Pass the link your Activity received to `Gate2Travel.handleDeepLink` (travel-all), which opens the
+right product, or to one product's `handleDeepLink`:
+
+```kotlin
+val handled = Gate2Travel.handleDeepLink(
+    activity        = this,
+    uri             = intent.data ?: return,
+    sessionId       = sessionId,
+    userId          = currentUser.id,    // order and traveler pages need it
+    language        = "en",
+    esimCallbacks   = esimCallbacks,     // a product whose callbacks are null is not opened
+    flightCallbacks = flightCallbacks,
+    hotelCallbacks  = hotelCallbacks
+)
+// false: not an SDK link, or its product's callbacks were not given; nothing was opened
+
+Gate2Flight.handleDeepLink(activity, uri, sessionId, flightCallbacks, userId, language)   // one product
+```
+
+A product's `handleDeepLink` returns false, and opens nothing, for another product's link. Search
+prefill parameters:
+
+| Product | Query parameters |
+|:--|:--|
+| eSIM | `country` (ISO-2, e.g. `TR`) or `region` (its code in the shop) |
+| Flights | `origin`, `destination` (IATA, e.g. `GYD`), `departureDate`, `returnDate` (`yyyy-MM-dd`), `adults` (1–9), `children`, `infants`, `cabin` (`ECONOMY`, `PREMIUM_ECONOMY`, `BUSINESS`, `FIRST`) |
+| Hotels | `destinationType` (`city` or `hotel`), `destinationId` and `destinationName` (all three, as the destination search returns them), `checkIn`, `checkOut` (`yyyy-MM-dd`), `adults` (1–9) |
+
+Values that make no sense (a past date, an unknown code) are ignored, and the user still taps
+Search. A page that needs the user calls `onFail` when `userId` is null or blank. An eSIM link opens
+after the welcome screen while the user has not accepted the terms.
+
+### FAQ
+
+`Gate2TravelSdk.showFaq(activity)` shows your merchant FAQ on its own screen, e.g. for a help entry
+in your app: the questions of every product, or one product's plus the general ones with
+`Gate2TravelSdk.showFaq(activity, Gate2FaqProduct.HOTELS)` (`ESIM`, `FLIGHTS`, `HOTELS`). Each product
+also has its own `showFaq`.
 
 ### Language
 

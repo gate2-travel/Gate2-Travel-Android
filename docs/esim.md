@@ -3,9 +3,9 @@
 [Documentation home](../README.md) · [Getting started](getting-started.md) · **eSIM** · [Flights](flights.md) · [Hotels](hotels.md) · [Showcase](showcase.md) · [Troubleshooting](troubleshooting.md)
 
 Everything needed to ship the Gate2 eSIM flow inside your Android app: destination search, plan
-filters, order, payment hand-off, eSIM installation, "My eSIMs" and top-ups.
+filters, order, payment hand-off, eSIM installation, "My eSIMs" and FAQ.
 
-> **Artifact:** `travel.gate2:esim-<company>:1.2.4` (staging: `esim-<company>-staging`).
+> **Artifact:** `travel.gate2:esim-<company>:1.2.7` (staging: `esim-<company>-staging`).
 > Install and initialize the SDK first: [Getting started](getting-started.md).
 
 - [Launch the flow](#launch-the-flow)
@@ -255,6 +255,16 @@ Gate2Esim.showMyEsims(
 Unlike `start()`, `userId` is **required and must be non-blank** here. A blank value invokes
 `onFail` and returns.
 
+One eSIM and the FAQ open the same way:
+
+| Call | Opens | `userId` |
+|:--|:--|:--|
+| `Gate2Esim.showOrder(activity, sessionId, orderId, callbacks, userId, language)` | One purchased eSIM (`orderId` from `EsimPaymentRequest` or My eSIMs): status, usage, QR code and installation data | **required** |
+| `Gate2Esim.showFaq(activity, sessionId, callbacks, language)` | eSIM questions plus the general ones | — |
+
+Closing any of these calls `onCancel`. Deep links open the same pages: see
+[Deep links](getting-started.md#deep-links).
+
 ---
 
 ## Hide the feature on unsupported devices
@@ -287,7 +297,7 @@ tapping.
 
 ```
 Welcome (T&C, first launch only) → Search destination → Plans → Order → [host payment] → Confirmation → Install
-                                                                                         ↘ My eSIMs → Detail → Top-up
+                                                                                         ↘ My eSIMs → Detail
 ```
 
 - **Plan filters.** The plan list has a filters sheet: plan type (total data or daily data),

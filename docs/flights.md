@@ -5,7 +5,7 @@
 Flight search, results, fare details, travelers, seat map, review, payment hand-off and
 confirmation, plus "My flights", saved travelers and FAQ.
 
-> **Artifact:** `travel.gate2:flights-<company>:1.2.4` (or `travel-all-<company>`), if Flights is in
+> **Artifact:** `travel.gate2:flights-<company>:1.2.7` (or `travel-all-<company>`), if Flights is in
 > your agreement. Install and initialize the SDK first: [Getting started](getting-started.md).
 
 - [Launch](#launch)
@@ -90,9 +90,17 @@ These open a single screen directly, with the same `FlightCallbacks`:
 
 | Call | Opens | `userId` |
 |:--|:--|:--|
-| `Gate2Flight.startMyFlights(activity, sessionId, callbacks, userId, ...)` | Orders booked on this account (active and past); empty state can start a new booking | optional |
-| `Gate2Flight.startTravelers(activity, sessionId, callbacks, userId, ...)` | Saved travelers and documents: list, view, add, edit | **required** |
-| `Gate2Flight.startFaq(activity, sessionId, callbacks, userId, ...)` | Merchant FAQ topics and questions | optional |
+| `Gate2Flight.showMyFlights(activity, sessionId, callbacks, userId, language)` | The user's booked flights (upcoming under Active, past ones under History), each opening its details | **required** |
+| `Gate2Flight.showOrder(activity, sessionId, orderId, callbacks, userId, language)` | One booked flight (`orderId` from `FlightPaymentRequest`): route, flights, travelers, booking reference, price | **required** |
+| `Gate2Flight.showTravelers(activity, sessionId, callbacks, userId, language)` | Saved travelers and their documents: view, add, edit, delete | **required** |
+| `Gate2Flight.showFaq(activity, sessionId, callbacks, language)` | Flight questions plus the general ones | — |
+
+Closing any of them calls `onCancel`. The empty "My flights" page opens the booking flow, so pass
+`onProcessPayment` if bookings may start there. Deep links open the same pages: see
+[Deep links](getting-started.md#deep-links).
+
+> `startMyFlights`, `startTravelers` and `startFaq` are **deprecated** since 1.2.6: use the `show…`
+> calls above. My flights now needs the `userId`.
 
 ---
 
@@ -105,6 +113,9 @@ Welcome (T&C, first launch only) → Search → Results → Fare detail → Trav
 
 Seat selection is shown on the review screen; in this version the seat choice is display-only and is
 not yet carried on the order.
+
+Travel dates are picked on one calendar (departure and return together); birth and document-expiry
+dates on day/month/year wheels.
 
 ---
 

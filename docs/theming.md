@@ -4,8 +4,29 @@
 
 Your brand artifact already carries your look: accent colour, a colour palette for light and dark
 mode, welcome screens, assets and (where supplied) your typeface are compiled into
-`<module>-<company>`. The screens follow the device's light/dark setting. **In the normal case
+`<module>-<company>`. The screens follow the device's light/dark setting unless you
+choose a mode ([Light and dark mode](#light-and-dark-mode)). **In the normal case
 there is nothing to configure.**
+
+---
+
+## Light and dark mode
+
+By default (`Gate2ThemeMode.AUTO`) the SDK screens follow the phone's setting. To match your app's
+own theme switch, pick the mode at initialization and change it whenever the user does:
+
+```kotlin
+import com.gate2.sdk.core.Gate2TravelSdk
+import com.gate2.sdk.core.config.Gate2ThemeMode
+
+Gate2SdkConfig.builder().context(this).apiKey(token)
+    .themeMode(Gate2ThemeMode.DARK)                  // AUTO (default), LIGHT or DARK
+    .build()
+
+Gate2TravelSdk.setThemeMode(Gate2ThemeMode.LIGHT)    // after initialize(); open screens update at once
+```
+
+Every product supports both modes, including its bottom sheets and dialogs.
 
 ---
 

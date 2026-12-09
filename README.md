@@ -4,7 +4,7 @@
 
 ### eSIM data plans, flight booking and hotel booking inside your own app
 
-[![SDK Version](https://img.shields.io/badge/SDK-1.2.4-blue.svg)](https://central.sonatype.com/search?q=travel.gate2)
+[![SDK Version](https://img.shields.io/badge/SDK-1.2.7-blue.svg)](https://central.sonatype.com/search?q=travel.gate2)
 [![Platform](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/minSdk-24-orange.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-purple.svg)](https://kotlinlang.org)
@@ -24,9 +24,9 @@ handles card data: payment goes through your own provider and the SDK resumes af
 
 | Product | Artifact | Entry point | What your users get | Guide |
 |:--|:--|:--|:--|:--|
-| **eSIM** | `esim-<company>` | `Gate2Esim` | Destination search, plan filters, order, eSIM installation, "My eSIMs", top-ups | [eSIM](docs/esim.md) |
+| **eSIM** | `esim-<company>` | `Gate2Esim` | Destination search, plan filters, order, eSIM installation, "My eSIMs", FAQ | [eSIM](docs/esim.md) |
 | **Flights** | `flights-<company>` | `Gate2Flight` | Search, results, fare details, travelers, seat map, review, confirmation, "My flights", saved travelers, FAQ | [Flights](docs/flights.md) |
-| **Hotels** | `hotels-<company>` | `Gate2Hotel` | Search, results, hotel detail, room pre-booking, guest details, confirmation | [Hotels](docs/hotels.md) |
+| **Hotels** | `hotels-<company>` | `Gate2Hotel` | Search, results, hotel detail, room pre-booking, guest details, payment hand-off, confirmation, "My hotels" with cancellation, FAQ | [Hotels](docs/hotels.md) |
 | **All three** | `travel-all-<company>` | the three above + `Gate2TravelShowcase` | Everything, plus a customizable product picker with a "My cabinet" area | [Showcase](docs/showcase.md) |
 
 `<company>` is the identifier Gate2 assigned to your build; your colours, welcome screens and fonts
@@ -42,7 +42,7 @@ eSIM-only integration that is `esim-<company>`.
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("travel.gate2:esim-<company>:1.2.4")   // -staging suffix for the staging backend
+    implementation("travel.gate2:esim-<company>:1.2.7")   // -staging suffix for the staging backend
 }
 ```
 
@@ -83,13 +83,13 @@ The payment hand-off is the one part to get right: read
 
 | Guide | What's inside |
 |:--|:--|
-| **[Getting started](docs/getting-started.md)** | Requirements, installation, initialization, sessions, payments, back navigation |
+| **[Getting started](docs/getting-started.md)** | Requirements, installation, initialization, sessions, payments, back navigation, deep links, FAQ |
 | **[eSIM](docs/esim.md)** | Launch, callbacks, payment, errors, "My eSIMs", device checks, pre-release checklist |
 | **[Callbacks and events](docs/callbacks.md)** | When each eSIM callback fires, threads, `onApiResponse`, `onLog`, an analytics recipe |
 | **[Flights](docs/flights.md)** | Launch, callbacks, payment, "My flights", saved travelers, FAQ |
-| **[Hotels](docs/hotels.md)** | Launch, callbacks, booking flow |
+| **[Hotels](docs/hotels.md)** | Launch, callbacks, payment, "My hotels", cancellation, FAQ |
 | **[Showcase](docs/showcase.md)** | The `travel-all` product picker and "My cabinet" |
-| **[Theming and branding](docs/theming.md)** | Brand builds, per-launch overrides, `Gate2Theme` |
+| **[Theming and branding](docs/theming.md)** | Brand builds, light and dark mode, per-launch overrides, `Gate2Theme` |
 | **[Logging, network and security](docs/logging-and-security.md)** | Log levels, hosts, headers, mTLS |
 | **[Troubleshooting](docs/troubleshooting.md)** | Build and runtime errors, what to send support |
 | **[API reference](docs/api-reference.md)** | Every public symbol, by package |

@@ -6,7 +6,7 @@ This page covers every signal the eSIM flow sends to your app: what triggers it,
 arrives on, how many times it can fire and what your code should do with it. Use it to drive your own
 navigation, analytics and monitoring.
 
-The behaviour described here is for SDK 1.2.4.
+The behaviour described here is for SDK 1.2.7.
 
 - [At a glance](#at-a-glance)
 - [Rules that apply to every callback](#rules-that-apply-to-every-callback)
@@ -186,7 +186,7 @@ Entries that are useful as events:
 
 | Level | Message | Meaning |
 |:--|:--|:--|
-| `DEBUG` | `SDK initialized (v1.2.4)` | `initialize()` succeeded |
+| `DEBUG` | `SDK initialized (v1.2.7)` | `initialize()` succeeded |
 | `DEBUG` | `eSIM flow started` | `start()` passed its checks and is opening the screen |
 | `DEBUG` | `Resuming eSIM flow after payment` | `resumeAfterPayment()` passed its checks |
 | `INFO` | `API <alias> <METHOD> OK\|FAIL <code> (<ms>ms)` | One line per HTTP request, after retries, with a short endpoint alias and its duration |

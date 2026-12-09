@@ -6,7 +6,7 @@
 screen that presents the products and lets the host launch each one with its own callbacks. It
 wraps itself in the SDK theme; your app only needs Compose to place it.
 
-> **Artifact:** `travel.gate2:travel-all-<company>:1.2.4`, if your agreement covers all three
+> **Artifact:** `travel.gate2:travel-all-<company>:1.2.7`, if your agreement covers all three
 > products. Install and initialize the SDK first: [Getting started](getting-started.md).
 
 ---
@@ -63,6 +63,10 @@ setContent {
 
 The rendered design is brand-specific: some brand builds ship a redesigned home with a "My cabinet"
 section, others use the default card picker. The API is identical.
+
+`Gate2Travel.handleDeepLink` opens any product's page from a link (search with prefill, orders, one
+order, FAQ, saved travelers); see [Deep links](getting-started.md#deep-links). For `onOpenFaq`,
+`Gate2TravelSdk.showFaq(activity)` shows the FAQ of every product.
 
 ---
 
