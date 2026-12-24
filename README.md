@@ -4,11 +4,11 @@
 
 ### eSIM data plans, flight booking and hotel booking inside your own app
 
-[![SDK Version](https://img.shields.io/badge/SDK-1.2.7-blue.svg)](https://central.sonatype.com/search?q=travel.gate2)
+[![SDK Version](https://img.shields.io/badge/SDK-1.2.9-blue.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/minSdk-24-orange.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-purple.svg)](https://kotlinlang.org)
-[![Maven Central](https://img.shields.io/badge/Maven%20Central-travel.gate2-teal.svg)](https://central.sonatype.com/search?q=travel.gate2)
+[![Maven](https://img.shields.io/badge/Maven-maven.gate2.travel-teal.svg)](docs/getting-started.md#installation)
 
 **One dependency. One `initialize()`. One call per product.**
 
@@ -37,14 +37,32 @@ eSIM-only integration that is `esim-<company>`.
 
 ## Quick start
 
-**1. Add the dependency** (Maven Central, `compileSdk` 35+):
+**1. Add the Gate2 Maven repository and the dependency** (`compileSdk` 35+):
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://maven.gate2.travel/releases")   // Gate2 SDK, no login
+            content { includeGroup("travel.gate2") }
+        }
+    }
+}
+```
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("travel.gate2:esim-<company>:1.2.7")   // -staging suffix for the staging backend
+    implementation("travel.gate2:esim-<company>:1.2.9")   // -staging suffix for the staging backend
 }
 ```
+
+> **Upgrading from 1.2.8 or older?** Since 1.2.9 the SDK is published to the Gate2 Maven
+> repository instead of Maven Central. Add the repository above; coordinates stay the same. See
+> [Moving from Maven Central](docs/getting-started.md#moving-from-maven-central).
 
 **2. Initialize once**, in `Application.onCreate()`:
 

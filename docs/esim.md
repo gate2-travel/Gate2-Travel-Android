@@ -5,7 +5,7 @@
 Everything needed to ship the Gate2 eSIM flow inside your Android app: destination search, plan
 filters, order, payment hand-off, eSIM installation, "My eSIMs" and FAQ.
 
-> **Artifact:** `travel.gate2:esim-<company>:1.2.7` (staging: `esim-<company>-staging`).
+> **Artifact:** `travel.gate2:esim-<company>:1.2.9` (staging: `esim-<company>-staging`).
 > Install and initialize the SDK first: [Getting started](getting-started.md).
 
 - [Launch the flow](#launch-the-flow)
@@ -180,6 +180,23 @@ data class EsimPaymentRequest(
 `isTopUp` is `true` when the customer is topping up an existing eSIM rather than buying a new one.
 The charge path is identical; use it for your own receipt wording if you want to distinguish them.
 
+### Top-ups
+
+Since 1.2.8 an eSIM's page in "My eSIMs" shows **Top up** when the Gate2 backend allows a top-up
+for your merchant and for that eSIM (for example, not for an expired eSIM). There is no switch in
+the app: Gate2 turns top-ups on or off for your merchant.
+
+1. The customer picks a data package for the eSIM.
+2. `onProcessPayment` receives an `EsimPaymentRequest` with `isTopUp = true` and the eSIM's
+   `iccid`. Its `orderId` is a new order: store it with the `sessionId`, as for a purchase.
+3. After a successful payment call `Gate2Esim.resumeAfterPayment(...)` exactly as for a purchase.
+   The SDK confirms the top-up and shows that the data was added (no QR code: the eSIM is already
+   installed).
+
+Call `resumeAfterPayment` in the same app installation where the top-up started, within 7 days:
+the SDK keeps the pending top-up on the device to know the order is a top-up. As with purchases,
+do not resume after a failed or abandoned payment.
+
 ---
 
 ## Errors
@@ -303,9 +320,14 @@ Welcome (T&C, first launch only) → Search destination → Plans → Order → 
 - **Plan filters.** The plan list has a filters sheet: plan type (total data or daily data),
   region, country, data volume and duration, with a live count of matching plans on the
   "Show plans" button.
+- **Sorting.** "Price: Low to High" and "Price: High to Low" chips above the plan list.
 - **After purchase.** The confirmation screen shows the activation code, SM-DP+ address and
   installation steps, followed by a short checklist: remove old eSIM profiles, make sure the eSIM
-  line is turned on, and enable data roaming for it.
+  line is turned on, and enable data roaming for it. An eSIM's page in "My eSIMs" shows the same
+  steps and checklist under its QR code.
+- **Installation video.** When your merchant settings include a "how to install" video, the search
+  screen's title bar shows a play button, and the first visit offers to watch it. The video plays
+  inside the SDK.
 - **FAQ and banner.** The search screen shows your FAQ and, when one is configured, a promotional
   banner. The banner is hidden silently when none is configured.
 - **Merchant content.** The plan catalogue, discounts, FAQ and banner are set up per merchant on

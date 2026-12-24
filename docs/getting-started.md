@@ -44,8 +44,9 @@ Each product declares one non-exported `Activity` (`EsimActivity`, `FlightActivi
 
 ## Installation
 
-Artifacts are published to **Maven Central** under the group `travel.gate2`. Brand and backend
-environment are part of the **artifact ID**, so the version is always plain semver:
+Artifacts are published to the **Gate2 Maven repository**, `https://maven.gate2.travel/releases`,
+under the group `travel.gate2`. Reading it needs no login. Brand and backend environment are part of
+the **artifact ID**, so the version is always plain semver:
 
 ```
 travel.gate2:<module>-<company>[-staging]:<version>
@@ -56,19 +57,19 @@ travel.gate2:<module>-<company>[-staging]:<version>
 | `<module>` | `esim`, `flights`, `hotels`, `travel-all` | What you integrate (`core` is transitive) |
 | `<company>` | assigned by Gate2 (one short lowercase word) | Your brand build: colours, welcome screens, fonts and the backend endpoint are compiled in |
 | `-staging` | optional suffix | Points at the staging backend (`api.gate2.travel`). Omit it for production (`gw.gate2.travel`). |
-| `<version>` | e.g. `1.2.7` | Plain semver. **Never** pin `1.2.7-<company>` or `1.0.20-test`; that scheme is retired. |
+| `<version>` | e.g. `1.2.9` | Plain semver. **Never** pin `1.2.9-<company>` or `1.0.20-test`; that scheme is retired. |
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
     // One product. Each pulls its matching core automatically:
-    implementation("travel.gate2:esim-<company>:1.2.7")
-    // implementation("travel.gate2:flights-<company>:1.2.7")
-    // implementation("travel.gate2:hotels-<company>:1.2.7")
+    implementation("travel.gate2:esim-<company>:1.2.9")
+    // implementation("travel.gate2:flights-<company>:1.2.9")
+    // implementation("travel.gate2:hotels-<company>:1.2.9")
 
     // ...or, if your agreement covers all three, everything (eSIM + Flights + Hotels + showcase)
     // over one shared core, instead of the lines above:
-    // implementation("travel.gate2:travel-all-<company>:1.2.7")
+    // implementation("travel.gate2:travel-all-<company>:1.2.9")
 }
 ```
 
@@ -78,9 +79,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://maven.gate2.travel/releases")   // Gate2 SDK, no login
+            content { includeGroup("travel.gate2") }
+        }
     }
 }
 ```
+
+`includeGroup("travel.gate2")` makes Gradle ask this repository for the SDK only, and Google and
+Maven Central for everything else. On an older project without `dependencyResolutionManagement`,
+put the same `maven { … }` block in the root `build.gradle.kts` under `allprojects { repositories { … } }`.
 
 All products share one `core` artifact (`core-<company>`) that owns initialization, networking,
 theming and logging. It arrives transitively: **never declare `core` yourself**; pinning it
@@ -89,12 +98,30 @@ separately can desynchronise the two.
 > **Which products and versions you get depends on your agreement with Gate2.** Gate2 publishes,
 > for your `<company>`, only the products you use, and releases each company's build on its own
 > schedule. Before pinning a version, check that
-> `https://repo1.maven.org/maven2/travel/gate2/<module>-<company>/<version>/` exists (and the
+> `https://maven.gate2.travel/releases/travel/gate2/<module>-<company>/<version>/` exists (and the
 > `-staging` one for QA), and ask Gate2 if it is missing. Staging builds carry the same version
 > number as production.
 >
 > **Exactly one `<company>` per app.** Two brand artifacts on the classpath produce
 > `Duplicate class com.gate2.sdk...` at build time.
+
+### Moving from Maven Central
+
+Up to **1.2.8** the SDK was published to Maven Central. From **1.2.9** new versions are published
+only to the Gate2 Maven repository. The Gate2 repository also holds every earlier version,
+byte-identical to the Maven Central copies, so you can switch before you upgrade.
+
+1. Add the `maven { url = uri("https://maven.gate2.travel/releases") … }` block shown above to
+   `settings.gradle.kts`. Keep `google()` and `mavenCentral()`: the SDK's own dependencies
+   (Compose, OkHttp, Retrofit and others) still come from there.
+2. Keep your coordinates (`travel.gate2:<module>-<company>[-staging]`) and raise the version to
+   `1.2.9`.
+3. If your build machines reach the internet through a proxy, an allow-list or a repository
+   manager (Nexus, Artifactory), allow `https://maven.gate2.travel` or add it there as a proxy
+   repository.
+
+Nothing else changes: no credentials, no new group, artifact names or package names. Without
+step 1 the upgrade fails with `Could not find travel.gate2:<module>-<company>:1.2.9`.
 
 ### ProGuard / R8
 
@@ -156,7 +183,7 @@ your CI secret store.
   surfaces later as an `UNAUTHORIZED` (HTTP 401) failure in the product callbacks. Handle it there,
   not with a `try/catch` around `initialize()`.
 - `Gate2TravelSdk.getInstance().getVersion()` returns the running SDK version (staging builds report
-  `1.2.7-test`). Include it in support requests.
+  `1.2.9-test`). Include it in support requests.
 
 ---
 

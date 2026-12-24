@@ -5,7 +5,7 @@
 Hotel search, results, hotel detail, room pre-booking, guest details, payment hand-off and
 confirmation, plus "My hotels" (booking details and cancellation) and FAQ.
 
-> **Artifact:** `travel.gate2:hotels-<company>:1.2.7` (or `travel-all-<company>`), if Hotels is in
+> **Artifact:** `travel.gate2:hotels-<company>:1.2.9` (or `travel-all-<company>`), if Hotels is in
 > your agreement. Install and initialize the SDK first: [Getting started](getting-started.md).
 
 - [Launch](#launch)

@@ -6,7 +6,8 @@
 
 | Symptom | Cause | Fix |
 |:--|:--|:--|
-| `Could not find travel.gate2:<module>-<company>:<version>` | That version (or that product) is not published for your company | Check Maven Central and ask Gate2 ([Installation](getting-started.md#installation)) |
+| `Could not find travel.gate2:<module>-<company>:<version>` after upgrading to 1.2.9 or newer | The Gate2 Maven repository is not in your repositories: from 1.2.9 the SDK is not on Maven Central | Add `maven { url = uri("https://maven.gate2.travel/releases") }` ([Moving from Maven Central](getting-started.md#moving-from-maven-central)) |
+| `Could not find travel.gate2:<module>-<company>:<version>` with the repository added | That version (or that product) is not published for your company, or a proxy / repository manager blocks `maven.gate2.travel` | Open `https://maven.gate2.travel/releases/travel/gate2/<module>-<company>/` in a browser, allow the host, and ask Gate2 ([Installation](getting-started.md#installation)) |
 | `check…AarMetadata` fails: "requires … to compile against version 35 or later" | `compileSdk` below 35 | Set `compileSdk = 35` or newer |
 | `Duplicate class com.gate2.sdk...` | Two brand artifacts on the classpath | Depend on exactly one `<module>-<company>` |
 | `EsimCallbacks` overload ambiguity | Un-annotated `onFail` lambda | Write `{ error: EsimError -> ... }` ([Callbacks](esim.md#callbacks)) |
