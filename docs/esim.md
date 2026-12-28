@@ -5,7 +5,7 @@
 Everything needed to ship the Gate2 eSIM flow inside your Android app: destination search, plan
 filters, order, payment hand-off, eSIM installation, "My eSIMs" and FAQ.
 
-> **Artifact:** `travel.gate2:esim-<company>:1.2.9` (staging: `esim-<company>-staging`).
+> **Artifact:** `travel.gate2:esim-<company>:1.3.0` (staging: `esim-<company>-staging`).
 > Install and initialize the SDK first: [Getting started](getting-started.md).
 
 - [Launch the flow](#launch-the-flow)

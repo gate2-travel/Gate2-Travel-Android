@@ -24,6 +24,8 @@
 | Purchase never completes | `resumeAfterPayment()` not called, or a different `sessionId` | Persist **both** `orderId` and `sessionId` ([Payments](getting-started.md#payments)) |
 | App exits after a product flow | Host called `finish()` in `onComplete` / `onCancel` | Remove it ([Back navigation](getting-started.md#back-navigation)) |
 | eSIM entry shown but always errors | Device is not eSIM-capable | Gate on `isDeviceEsimCapable()` ([eSIM](esim.md#hide-the-feature-on-unsupported-devices)) |
+| Showcase: a product card is missing | Gate2 has switched that product off for the merchant behind your token, or your `Gate2ShowcaseConfig.products` has no card for it | Check `products`; ask Gate2 to switch the product on ([Which products appear](showcase.md#which-products-appear)) |
+| Showcase: "Something went wrong" with Try Again and no product cards | The merchant settings could not be loaded (no connection, timeout or a server error) | Tap Try Again; if it persists, check the token and the network, and send Gate2 the log ([Capturing SDK internals](#capturing-sdk-internals)) |
 | Staging shows no FAQ, banner or discounts | Content is configured per merchant and follows the token | Ask Gate2 to configure the merchant behind your staging token |
 
 ## Capturing SDK internals

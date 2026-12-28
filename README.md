@@ -4,7 +4,7 @@
 
 ### eSIM data plans, flight booking and hotel booking inside your own app
 
-[![SDK Version](https://img.shields.io/badge/SDK-1.2.9-blue.svg)](CHANGELOG.md)
+[![SDK Version](https://img.shields.io/badge/SDK-1.3.0-blue.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/minSdk-24-orange.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-purple.svg)](https://kotlinlang.org)
@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("travel.gate2:esim-<company>:1.2.9")   // -staging suffix for the staging backend
+    implementation("travel.gate2:esim-<company>:1.3.0")   // -staging suffix for the staging backend
 }
 ```
 

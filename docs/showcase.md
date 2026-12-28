@@ -6,7 +6,7 @@
 screen that presents the products and lets the host launch each one with its own callbacks. It
 wraps itself in the SDK theme; your app only needs Compose to place it.
 
-> **Artifact:** `travel.gate2:travel-all-<company>:1.2.9`, if your agreement covers all three
+> **Artifact:** `travel.gate2:travel-all-<company>:1.3.0`, if your agreement covers all three
 > products. Install and initialize the SDK first: [Getting started](getting-started.md).
 
 ---
@@ -57,10 +57,36 @@ setContent {
 
 | Type | Fields |
 |:--|:--|
-| `Gate2ShowcaseConfig` | `headerTitle`, `headerSubtitle`, `promoImageUrl`, `products: List<Gate2ShowcaseProduct>`, `cabinet: Gate2CabinetConfig?`, `language: String?` (since 1.2.9) |
-| `Gate2ShowcaseProduct` | `product: Gate2Product`, `title`, `subtitle`, `imageUrl`, `badge` (e.g. `"NEW"`), `enabled` |
+| `Gate2ShowcaseConfig` | `headerTitle`, `headerSubtitle`, `promoImageUrl`, `products: List<Gate2ShowcaseProduct>` (your card for each product you offer; Gate2 picks which show, see below), `cabinet: Gate2CabinetConfig?`, `language: String?` (since 1.2.9) |
+| `Gate2ShowcaseProduct` | `product: Gate2Product`, `title`, `subtitle`, `imageUrl`, `badge` (e.g. `"NEW"`), `enabled` (`false`: the card is dimmed and does nothing, and has no "My orders" row) |
 | `Gate2CabinetConfig` | `onOpenOrders`, `onOpenTravelers`, `onOpenFaq`, `supportWhatsApp`, `supportEmail`. Rows appear only for the callbacks you provide. |
 | `Gate2Product` | `ESIM`, `FLIGHTS`, `HOTELS` |
+
+### Which products appear
+
+Since 1.3.0 Gate2 decides which products the screen offers, from the merchant settings it keeps for
+you, so a product can be switched on or off without an app release:
+
+- **Shown:** a product the merchant settings list **and** your `products` has a card for. Your card
+  supplies its title, subtitle, image and badge; list each product once (only the first card of a
+  product is used).
+- **Order:** the order Gate2 gives, not the order of your list.
+- **Hidden:** a product Gate2 has switched off, even if your list has a card for it, and a product
+  your list has no card for. Leave a product out of `products` if your app does not offer it.
+- **Loading.** Until the settings arrive, a shimmer fills the card area. An answer loaded earlier in
+  the same app process shows at once.
+- **Errors.** If the settings cannot be loaded, the screen shows what went wrong (for example "No
+  internet connection") and a **Try Again** button instead of the cards, in English, Azerbaijani or
+  Russian (the screen's `language`). The back arrow, and "My cabinet" in designs that have it, keep
+  working.
+- **My cabinet.** The "My orders" rows follow the same list, and update when it arrives while the
+  cabinet is open. While the list is still loading, or could not be loaded, there is a row for every
+  enabled card in `products`, so a customer can always reach an order they paid for.
+
+Ask Gate2 to switch a product on or off for your merchant. Staging and production are configured
+separately, per token.
+
+`Gate2Travel.handleDeepLink` is not affected: a link opens the product it names.
 
 ### Images at the top
 

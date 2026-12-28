@@ -57,19 +57,19 @@ travel.gate2:<module>-<company>[-staging]:<version>
 | `<module>` | `esim`, `flights`, `hotels`, `travel-all` | What you integrate (`core` is transitive) |
 | `<company>` | assigned by Gate2 (one short lowercase word) | Your brand build: colours, welcome screens, fonts and the backend endpoint are compiled in |
 | `-staging` | optional suffix | Points at the staging backend (`api.gate2.travel`). Omit it for production (`gw.gate2.travel`). |
-| `<version>` | e.g. `1.2.9` | Plain semver. **Never** pin `1.2.9-<company>` or `1.0.20-test`; that scheme is retired. |
+| `<version>` | e.g. `1.3.0` | Plain semver. **Never** pin `1.3.0-<company>` or `1.0.20-test`; that scheme is retired. |
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
     // One product. Each pulls its matching core automatically:
-    implementation("travel.gate2:esim-<company>:1.2.9")
-    // implementation("travel.gate2:flights-<company>:1.2.9")
-    // implementation("travel.gate2:hotels-<company>:1.2.9")
+    implementation("travel.gate2:esim-<company>:1.3.0")
+    // implementation("travel.gate2:flights-<company>:1.3.0")
+    // implementation("travel.gate2:hotels-<company>:1.3.0")
 
     // ...or, if your agreement covers all three, everything (eSIM + Flights + Hotels + showcase)
     // over one shared core, instead of the lines above:
-    // implementation("travel.gate2:travel-all-<company>:1.2.9")
+    // implementation("travel.gate2:travel-all-<company>:1.3.0")
 }
 ```
 
@@ -115,13 +115,13 @@ byte-identical to the Maven Central copies, so you can switch before you upgrade
    `settings.gradle.kts`. Keep `google()` and `mavenCentral()`: the SDK's own dependencies
    (Compose, OkHttp, Retrofit and others) still come from there.
 2. Keep your coordinates (`travel.gate2:<module>-<company>[-staging]`) and raise the version to
-   `1.2.9`.
+   `1.3.0`.
 3. If your build machines reach the internet through a proxy, an allow-list or a repository
    manager (Nexus, Artifactory), allow `https://maven.gate2.travel` or add it there as a proxy
    repository.
 
 Nothing else changes: no credentials, no new group, artifact names or package names. Without
-step 1 the upgrade fails with `Could not find travel.gate2:<module>-<company>:1.2.9`.
+step 1 the upgrade fails with `Could not find travel.gate2:<module>-<company>:1.3.0`.
 
 ### ProGuard / R8
 
@@ -183,7 +183,7 @@ your CI secret store.
   surfaces later as an `UNAUTHORIZED` (HTTP 401) failure in the product callbacks. Handle it there,
   not with a `try/catch` around `initialize()`.
 - `Gate2TravelSdk.getInstance().getVersion()` returns the running SDK version (staging builds report
-  `1.2.9-test`). Include it in support requests.
+  `1.3.0-test`). Include it in support requests.
 
 ---
 
